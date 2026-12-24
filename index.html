@@ -6,6 +6,7 @@
   <title>Ocelotiq: единый OpenAI-совместимый API для AI-моделей</title>
   <meta name="description" content="GPT-4o, Claude, Gemini, DeepSeek и другие модели через один OpenAI-совместимый API. Оплата по факту в рублях, без подписок.">
   <meta name="theme-color" content="#090B0A">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090B0A'/%3E%3Cellipse cx='16' cy='13' rx='7' ry='8' fill='none' stroke='%232BE09D' stroke-width='4'/%3E%3Crect x='7' y='25' width='18' height='4' fill='%232BE09D'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Ocelotiq">
@@ -116,7 +117,7 @@
       font-size: 0.92rem;
     }
     nav a:hover, footer a:hover { color: var(--accent); text-decoration: underline; }
-    .header-cta { grid-area: cta; }
+    .header-cta { grid-area: cta; white-space: nowrap; }
 
     /* Кнопки */
     .btn {
@@ -217,7 +218,6 @@
       border-radius: var(--radius);
       background: var(--surface);
     }
-    .card:hover { border-color: var(--accent); }
     .card p { color: var(--muted); }
     .models .card { padding-inline: 20px; }
     .models h3 { font-family: var(--mono); }
@@ -308,6 +308,13 @@
       .hero .actions { flex-direction: column; align-items: stretch; }
     }
 
+    /* Узкие экраны: шапка остаётся в одну строку */
+    @media (max-width: 399.98px) {
+      .logo { font-size: 1.05rem; }
+      .header-cta { padding-inline: 8px; font-size: 0.875rem; }
+      .has-menu .nav-toggle { margin-left: 4px; }
+    }
+
     @media (min-width: 640px) {
       .models, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -337,8 +344,8 @@
 
     @media (prefers-reduced-motion: no-preference) {
       html { scroll-behavior: smooth; }
-      .btn, .card { transition: transform 0.18s, background-color 0.18s, border-color 0.18s, color 0.18s; }
-      .btn:hover, .card:hover { transform: translateY(-2px); }
+      .btn { transition: transform 0.18s, background-color 0.18s, border-color 0.18s, color 0.18s; }
+      .btn:hover { transform: translateY(-2px); }
     }
   </style>
 </head>
@@ -361,7 +368,7 @@
           <li><a href="#start">Как начать</a></li>
         </ul>
       </nav>
-      <a class="btn btn-outline header-cta" href="https://ocelotiq.ru/register">Начать</a>
+      <a class="btn btn-outline header-cta" href="https://ocelotiq.ru/register">Получить ключ</a>
     </div>
   </header>
   <script>
@@ -397,7 +404,7 @@
         <h1>Один API для разных AI-моделей</h1>
         <p class="lead">GPT-4o, Claude, Gemini, DeepSeek и другие модели через Ocelotiq. Укажите новый <code>base_url</code> в OpenAI SDK и платите по факту в рублях, без подписок.</p>
         <div class="actions">
-          <a class="btn btn-primary btn-large" href="https://ocelotiq.ru/register">Начать</a>
+          <a class="btn btn-primary btn-large" href="https://ocelotiq.ru/register">Получить ключ</a>
           <a class="btn btn-large" href="https://ocelotiq.ru/docs">Документация</a>
         </div>
       </div>
@@ -407,11 +414,13 @@
           <span>Python · OpenAI SDK</span>
           <button class="btn" type="button" id="copy" hidden>Копировать</button>
         </div>
-<pre tabindex="0" role="region" aria-label="Пример запроса на Python"><code id="snippet"><span class="k">from</span> openai <span class="k">import</span> OpenAI
+<pre tabindex="0" role="region" aria-label="Пример запроса на Python"><code id="snippet"><span class="k">import</span> os
+
+<span class="k">from</span> openai <span class="k">import</span> OpenAI
 
 client = OpenAI(
     base_url=<span class="s">"https://ai.ocelotiq.ru/v1"</span>,
-    api_key=<span class="s">"YOUR_API_KEY"</span>,
+    api_key=os.environ[<span class="s">"OCELOTIQ_API_KEY"</span>],
 )
 
 response = client.chat.completions.create(
@@ -420,7 +429,7 @@ response = client.chat.completions.create(
 )
 
 print(response.choices[0].message.content)</code></pre>
-        <p class="code-note">Замените <code>YOUR_API_KEY</code> на свой ключ.</p>
+        <p class="code-note">Перед запуском сохраните свой ключ в переменной окружения <code>OCELOTIQ_API_KEY</code>.</p>
         <p class="sr-only" id="copy-status" role="status"></p>
       </div>
     </div>
@@ -533,7 +542,7 @@ print(response.choices[0].message.content)</code></pre>
           <p>Зарегистрируйтесь, создайте ключ и отправьте первый запрос.</p>
         </div>
         <div class="actions">
-          <a class="btn btn-primary btn-large" href="https://ocelotiq.ru/register">Зарегистрироваться</a>
+          <a class="btn btn-primary btn-large" href="https://ocelotiq.ru/register">Получить ключ</a>
         </div>
       </div>
     </section>
