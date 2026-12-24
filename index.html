@@ -197,7 +197,7 @@
     .section-head { display: grid; gap: 12px; margin-bottom: 36px; max-width: 60ch; }
     .section-head p { color: var(--muted); }
 
-    .cards, .models, .steps {
+    .cards, .models, .steps, .photos {
       display: grid;
       gap: 16px;
       margin: 0;
@@ -224,6 +224,18 @@
     .models code { font-size: 0.78rem; color: var(--accent); }
     .models-more { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 24px; }
     .models-more p { color: var(--muted); }
+
+    .photos { grid-template-columns: minmax(0, 1fr); }
+    .photos .card { grid-template-columns: minmax(0, 1fr); }
+    .photos img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      border-radius: var(--radius);
+    }
+    .photos-credit { margin-top: 24px; color: var(--muted); font-size: 0.875rem; }
 
     .steps .card { counter-increment: step; }
     .steps .card::before {
@@ -322,6 +334,7 @@
     @media (min-width: 760px) {
       html { scroll-padding-top: 80px; }
       .wrap { width: min(100% - 64px, 1200px); }
+      .photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .header-inner {
         grid-template-columns: 1fr auto auto;
         grid-template-areas: "logo nav cta";
@@ -466,6 +479,32 @@ print(response.choices[0].message.content)</code></pre>
             <p>Подключается к привычным инструментам: укажите <code>base_url</code> и ключ Ocelotiq.</p>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <section class="block" id="infrastructure" aria-labelledby="infrastructure-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="infrastructure-title">Что стоит за одним запросом</h2>
+        </div>
+        <ul class="photos">
+          <li class="card">
+            <img src="images/server-rack.jpg" alt="Серверы в стойке с синими дисплеями, индикаторами и пучками белых и зелёных кабелей" width="1200" height="800" loading="lazy">
+            <h3>Серверы и сеть</h3>
+            <p>На фото серверы в стойке и пучки сетевых кабелей: AI-модели работают на серверах, а запросы и ответы передаются по сети.</p>
+          </li>
+          <li class="card">
+            <img src="images/data-center.jpg" alt="Серверные шкафы с логотипом Sun Microsystems за стеклянной перегородкой, сверху подведены кабели" width="1200" height="800" loading="lazy">
+            <h3>Серверное помещение</h3>
+            <p>За стеклом стоят серверные шкафы с подведёнными сверху кабелями: в подобных помещениях размещают вычислительную технику, в том числе для запуска AI-моделей.</p>
+          </li>
+          <li class="card">
+            <img src="images/technician.jpg" alt="Человек в клетчатой рубашке сидит на корточках у открытой серверной стойки, рядом на полу ноутбук" width="1200" height="800" loading="lazy">
+            <h3>Обслуживание</h3>
+            <p>Человек с ноутбуком работает у открытой стойки с кабелями: серверы, на которых запускают AI-модели, тоже нужно настраивать и обслуживать.</p>
+          </li>
+        </ul>
+        <p class="photos-credit">Фото иллюстративные, Wikimedia Commons: Derrick Coetzee (CC0), Raysonho (Public domain)</p>
       </div>
     </section>
 
