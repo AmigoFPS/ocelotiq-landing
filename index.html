@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ocelotiq: единый OpenAI-совместимый API для AI-моделей</title>
+  <meta name="description" content="GPT-4o, Claude, Gemini, DeepSeek и другие модели через один OpenAI-совместимый API. Оплата по факту в рублях, без подписок.">
+  <meta name="theme-color" content="#090B0A">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Ocelotiq">
+  <meta property="og:title" content="Ocelotiq: один API для разных AI-моделей">
+  <meta property="og:description" content="OpenAI-совместимый API: GPT-4o, Claude, Gemini, DeepSeek и другие. Оплата по факту в рублях, без подписок.">
+  <meta property="og:url" content="https://ocelotiq.ru/">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090B0A;
+      --surface: #0F1311;
+      --line: #242D28;
+      --line-strong: #55655D;
+      --text: #EDF3F0;
+      --muted: #A6B4AD;
+      --accent: #2BE09D;
+      --accent-hover: #5CEBB6;
+      --on-accent: #04130C;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --radius: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html {
+      scroll-padding-top: 124px;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-wrap: break-word;
+    }
+
+    a { color: var(--accent); text-underline-offset: 4px; }
+    a:hover { color: var(--accent-hover); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+    h1 { font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem); }
+    h2 { font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem); }
+    h3 { font-size: 1.125rem; }
+
+    code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
+
+    .wrap { width: min(100% - 32px, 1200px); margin-inline: auto; }
+
+    .skip {
+      position: absolute;
+      left: 16px;
+      top: -100px;
+      z-index: 20;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: var(--on-accent);
+      border-radius: var(--radius);
+    }
+    .skip:focus { top: 8px; color: var(--on-accent); }
+
+    /* Шапка */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "logo cta" "nav nav";
+      align-items: center;
+      column-gap: 16px;
+      padding-top: 8px;
+    }
+    .logo {
+      grid-area: logo;
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font: 700 1.2rem var(--mono);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+    nav { grid-area: nav; }
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    nav a, footer a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    nav a:hover, footer a:hover { color: var(--accent); text-decoration: underline; }
+    .header-cta { grid-area: cta; }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 20px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text);
+      font: 600 1rem/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+    .btn-outline { border-color: var(--accent); color: var(--accent); }
+    .btn-large { min-height: 56px; padding: 14px 36px; font-size: 1.125rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    /* Первый экран */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+      align-items: center;
+      padding-block: 56px 72px;
+    }
+    .hero > * { min-width: 0; }
+    .hero-text { display: grid; gap: 24px; }
+    .eyebrow { font: 0.85rem var(--mono); color: var(--accent); }
+    .lead { max-width: 56ch; color: var(--muted); font-size: 1.125rem; }
+
+    .code {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .code-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      min-height: 61px;
+      padding: 8px 8px 8px 16px;
+      border-bottom: 1px solid var(--line);
+      font: 0.85rem var(--mono);
+      color: var(--muted);
+    }
+    .code-bar .btn { font-size: 0.875rem; min-width: 132px; padding-inline: 14px; }
+    pre {
+      margin: 0;
+      padding: 20px 16px;
+      overflow-x: auto;
+      font: 0.82rem/1.7 var(--mono);
+      tab-size: 4;
+    }
+    pre code { font-size: inherit; overflow-wrap: normal; }
+    pre:focus-visible { outline-offset: -3px; }
+    .k { color: var(--accent); }
+    .s { color: #E6D48A; }
+    .code-note {
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    /* Разделы */
+    section.block { padding-block: 72px; border-top: 1px solid var(--line); }
+    .section-head { display: grid; gap: 12px; margin-bottom: 36px; max-width: 60ch; }
+    .section-head p { color: var(--muted); }
+
+    .cards, .models, .steps {
+      display: grid;
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+    .models { grid-template-columns: minmax(0, 1fr); }
+    .steps { grid-template-columns: minmax(0, 1fr); counter-reset: step; }
+
+    .card {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      min-width: 0;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .card:hover { border-color: var(--accent); }
+    .card p { color: var(--muted); }
+    .models .card { padding-inline: 20px; }
+    .models h3 { font-family: var(--mono); }
+    .models code { font-size: 0.78rem; color: var(--accent); }
+    .models-more { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 24px; }
+    .models-more p { color: var(--muted); }
+
+    .steps .card { counter-increment: step; }
+    .steps .card::before {
+      content: counter(step, decimal-leading-zero);
+      font: 0.9rem var(--mono);
+      color: var(--accent);
+    }
+
+    .final { text-align: center; }
+    .final .section-head { margin: 0 auto 28px; }
+    .final .actions { justify-content: center; }
+
+    footer { border-top: 1px solid var(--line); padding-block: 24px; }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 24px;
+    }
+    .footer-inner ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 20px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .footer-inner p { color: var(--muted); font: 0.9rem var(--mono); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .nav-toggle { grid-area: toggle; display: none; }
+
+    /* Мобильная версия */
+    @media (max-width: 759.98px) {
+      .header-inner {
+        grid-template-columns: 1fr auto auto;
+        grid-template-areas: "logo cta toggle" "nav nav nav";
+        column-gap: 0;
+      }
+      section.block { padding-block: 48px; }
+      .hero { padding-bottom: 48px; }
+      .steps a { padding-block: 13px; }
+
+      /* Класс has-menu ставит скрипт: без JavaScript навигация остаётся открытой */
+      html.has-menu { scroll-padding-top: 76px; }
+      .has-menu .header-inner { padding-block: 8px; }
+      .has-menu .nav-toggle {
+        display: inline-flex;
+        width: 44px;
+        margin-left: 8px;
+        padding: 0;
+      }
+      .nav-toggle svg { width: 22px; height: 22px; }
+      .nav-toggle .icon-close,
+      .nav-toggle[aria-expanded="true"] .icon-open { display: none; }
+      .nav-toggle[aria-expanded="true"] .icon-close { display: block; }
+      .has-menu nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 8px 16px;
+        background: var(--bg);
+        border-block: 1px solid var(--line);
+      }
+      .has-menu .nav-toggle[aria-expanded="true"] + nav { display: block; }
+      .has-menu nav ul { flex-direction: column; }
+      .has-menu nav a { display: flex; font-size: 1rem; }
+    }
+
+    @media (max-width: 479.98px) {
+      .hero .actions { flex-direction: column; align-items: stretch; }
+    }
+
+    @media (min-width: 640px) {
+      .models, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 760px) {
+      html { scroll-padding-top: 80px; }
+      .wrap { width: min(100% - 64px, 1200px); }
+      .header-inner {
+        grid-template-columns: 1fr auto auto;
+        grid-template-areas: "logo nav cta";
+        column-gap: 32px;
+        padding-block: 10px;
+      }
+      nav ul { gap: 28px; }
+    }
+
+    @media (min-width: 1040px) {
+      .hero { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 48px; padding-block: 96px; }
+      .models, .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    /* На низких экранах шапка не должна занимать много места */
+    @media (max-height: 420px) and (max-width: 759px) {
+      header { position: relative; }
+      html, html.has-menu { scroll-padding-top: 16px; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+      .btn, .card { transition: transform 0.18s, background-color 0.18s, border-color 0.18s, color 0.18s; }
+      .btn:hover, .card:hover { transform: translateY(-2px); }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">К содержимому</a>
+
+  <header>
+    <div class="wrap header-inner">
+      <a class="logo" href="#main">Ocelotiq<span aria-hidden="true">_</span></a>
+      <button class="btn nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path class="icon-open" d="M4 7h16M4 12h16M4 17h16"/>
+          <path class="icon-close" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+      <nav id="site-nav" aria-label="Разделы страницы">
+        <ul>
+          <li><a href="#benefits">Преимущества</a></li>
+          <li><a href="#models">Модели</a></li>
+          <li><a href="#start">Как начать</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-outline header-cta" href="https://ocelotiq.ru/register">Начать</a>
+    </div>
+  </header>
+  <script>
+    (function () {
+      var toggle = document.querySelector('.nav-toggle');
+      var nav = document.getElementById('site-nav');
+
+      function setOpen(open) {
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+
+      toggle.addEventListener('click', function () {
+        setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+      });
+      nav.addEventListener('click', function (event) {
+        if (event.target.closest('a')) setOpen(false);
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') return;
+        setOpen(false);
+        toggle.focus();
+      });
+
+      toggle.hidden = false;
+      document.documentElement.classList.add('has-menu');
+    })();
+  </script>
+
+  <main id="main">
+    <div class="wrap hero">
+      <div class="hero-text">
+        <p class="eyebrow">OpenAI-совместимый API</p>
+        <h1>Один API для разных AI-моделей</h1>
+        <p class="lead">GPT-4o, Claude, Gemini, DeepSeek и другие модели через Ocelotiq. Укажите новый <code>base_url</code> в OpenAI SDK и платите по факту в рублях, без подписок.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-large" href="https://ocelotiq.ru/register">Начать</a>
+          <a class="btn btn-large" href="https://ocelotiq.ru/docs">Документация</a>
+        </div>
+      </div>
+
+      <div class="code">
+        <div class="code-bar">
+          <span>Python · OpenAI SDK</span>
+          <button class="btn" type="button" id="copy" hidden>Копировать</button>
+        </div>
+<pre tabindex="0" role="region" aria-label="Пример запроса на Python"><code id="snippet"><span class="k">from</span> openai <span class="k">import</span> OpenAI
+
+client = OpenAI(
+    base_url=<span class="s">"https://ai.ocelotiq.ru/v1"</span>,
+    api_key=<span class="s">"YOUR_API_KEY"</span>,
+)
+
+response = client.chat.completions.create(
+    model=<span class="s">"openai/gpt-4o-mini"</span>,
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Привет!"</span>}],
+)
+
+print(response.choices[0].message.content)</code></pre>
+        <p class="code-note">Замените <code>YOUR_API_KEY</code> на свой ключ.</p>
+        <p class="sr-only" id="copy-status" role="status"></p>
+      </div>
+    </div>
+
+    <section class="block" id="benefits" aria-labelledby="benefits-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="benefits-title">Что получает разработчик</h2>
+          <p>Доступ к моделям, ключи и расходы в одном сервисе.</p>
+        </div>
+        <ul class="cards">
+          <li class="card">
+            <h3>Единый API</h3>
+            <p>Один формат запросов для разных моделей. Не нужно писать отдельную интеграцию под каждое семейство.</p>
+          </li>
+          <li class="card">
+            <h3>Управление ключами</h3>
+            <p>Ключи доступа собраны в одном месте, поэтому проще следить, какой из них где используется.</p>
+          </li>
+          <li class="card">
+            <h3>Аналитика расходов</h3>
+            <p>Видно, на что уходит баланс. Это помогает планировать бюджет проекта и замечать лишние траты.</p>
+          </li>
+          <li class="card">
+            <h3>Умная маршрутизация</h3>
+            <p>Запросы направляются с автоматическим переключением, и эту логику не приходится писать в своём коде.</p>
+          </li>
+          <li class="card">
+            <h3>Оплата по факту в рублях</h3>
+            <p>Без подписок: вы пополняете баланс и платите за использование.</p>
+          </li>
+          <li class="card">
+            <h3>OpenAI SDK и LangChain</h3>
+            <p>Подключается к привычным инструментам: укажите <code>base_url</code> и ключ Ocelotiq.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="models" aria-labelledby="models-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="models-title">Модели</h2>
+          <p>Выбирайте модель под задачу, меняя параметр <code>model</code> в запросе.</p>
+        </div>
+        <ul class="models">
+          <li class="card">
+            <h3>GPT-4o</h3>
+            <p>OpenAI</p>
+            <code>openai/gpt-4o</code>
+            <p>Контекст: 128K</p>
+          </li>
+          <li class="card">
+            <h3>Claude Opus 5.6</h3>
+            <p>Anthropic</p>
+            <code>anthropic/claude-opus-5.6</code>
+            <p>Контекст: 1M</p>
+          </li>
+          <li class="card">
+            <h3>Gemini 3.8 Flash</h3>
+            <p>Google</p>
+            <code>google/gemini-3.8-flash</code>
+            <p>Контекст: 1M</p>
+          </li>
+          <li class="card">
+            <h3>DeepSeek V4 Pro</h3>
+            <p>DeepSeek</p>
+            <code>deepseek/deepseek-v4-pro</code>
+            <p>Контекст: 1M</p>
+          </li>
+        </ul>
+        <div class="models-more">
+          <p>Доступны и другие модели.</p>
+          <a class="btn" href="https://ocelotiq.ru/models">Полный список моделей</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="start" aria-labelledby="start-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="start-title">Как начать</h2>
+          <p>Четыре шага от регистрации до первого ответа модели.</p>
+        </div>
+        <ol class="steps">
+          <li class="card">
+            <h3>Регистрация</h3>
+            <p><a href="https://ocelotiq.ru/register">Создайте аккаунт</a> и подтвердите email.</p>
+          </li>
+          <li class="card">
+            <h3>API-ключ</h3>
+            <p>Создайте ключ и сохраните его в переменных окружения, а не в репозитории.</p>
+          </li>
+          <li class="card">
+            <h3>Баланс</h3>
+            <p>Пополните баланс в рублях.</p>
+          </li>
+          <li class="card">
+            <h3>Первый запрос</h3>
+            <p>Возьмите пример выше или откройте <a href="https://ocelotiq.ru/docs">документацию</a>.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="block final" aria-labelledby="final-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="final-title">Подключите модели к своему проекту</h2>
+          <p>Зарегистрируйтесь, создайте ключ и отправьте первый запрос.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary btn-large" href="https://ocelotiq.ru/register">Зарегистрироваться</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <p>Ocelotiq</p>
+      <ul>
+        <li><a href="https://ocelotiq.ru/register">Регистрация</a></li>
+        <li><a href="https://ocelotiq.ru/docs">Документация</a></li>
+        <li><a href="https://ocelotiq.ru/models">Модели</a></li>
+        <li><a href="https://ocelotiq.ru/terms">Оферта</a></li>
+        <li><a href="https://ocelotiq.ru/privacy">Конфиденциальность</a></li>
+        <li><a href="#main">Наверх</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var button = document.getElementById('copy');
+      var snippet = document.getElementById('snippet');
+      var status = document.getElementById('copy-status');
+      var timer;
+
+      function show(label, message) {
+        clearTimeout(timer);
+        button.textContent = label;
+        status.textContent = message;
+        timer = setTimeout(function () {
+          button.textContent = 'Копировать';
+          status.textContent = '';
+        }, 2500);
+      }
+
+      function selectCode() {
+        var range = document.createRange();
+        range.selectNodeContents(snippet);
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        show('Выделено', 'Код выделен. Скопируйте его вручную.');
+      }
+
+      button.hidden = false;
+      button.addEventListener('click', function () {
+        if (!navigator.clipboard) {
+          selectCode();
+          return;
+        }
+        navigator.clipboard.writeText(snippet.textContent).then(function () {
+          show('Скопировано', 'Код скопирован в буфер обмена.');
+        }, selectCode);
+      });
+    })();
+  </script>
+</body>
+</html>
